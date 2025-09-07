@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Recipe {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  images      String[]
+  videoUrl    String?
+  createdAt   DateTime @default(now())
+
+  categoryId String?   @db.ObjectId
+  category   Category? @relation(fields: [categoryId], references: [id])
+
+  cuisineId String?  @db.ObjectId
+  cuisine   Cuisine? @relation(fields: [cuisineId], references: [id])
+
+  recipeVarieties RecipeVariety[]
+}
+
+model Category {
+  id      String   @id @default(auto()) @map("_id") @db.ObjectId
+  name    String   @unique
+  recipes Recipe[]
+}
+
+model Variety {
+  id              String          @id @default(auto()) @map("_id") @db.ObjectId
+  name            String          @unique
+  recipeVarieties RecipeVariety[]
+}
+
+model Cuisine {
+  id      String   @id @default(auto()) @map("_id") @db.ObjectId
+  name    String   @unique
+  recipes Recipe[]
+}
+
+// Explicit many-to-many linking table
+model RecipeVariety {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  recipeId  String @db.ObjectId
+  varietyId String @db.ObjectId
+
+  recipe  Recipe  @relation(fields: [recipeId], references: [id])
+  variety Variety @relation(fields: [varietyId], references: [id])
+
+  @@unique([recipeId, varietyId])
+}
